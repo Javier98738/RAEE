@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistema educativo para registrar, clasificar y analizar residuos de aparatos eléctricos y electrónicos en Santa Elena.">
+  <title>RAEE Santa Elena | Gestión de residuos electrónicos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="locked">
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand"><div class="brand-mark">♻</div><div><strong>RAEE</strong><span>Santa Elena</span></div></div>
+      <form id="setupForm" class="auth-form hidden" autocomplete="off">
+        <h2>Crear cuenta de administrador</h2>
+        <p>Es la primera vez que se abre el sistema. Esta cuenta tendrá acceso total.</p>
+        <label>Usuario<input type="text" id="setupUser" minlength="3" maxlength="20" pattern="[A-Za-z0-9._\-]+" placeholder="Ej. admin" required></label>
+        <label>Contraseña (mínimo 6 caracteres)<input type="password" id="setupPass" minlength="6" autocomplete="new-password" required></label>
+        <label>Confirmar contraseña<input type="password" id="setupPass2" minlength="6" autocomplete="new-password" required></label>
+        <p class="auth-error" id="setupError" role="alert"></p>
+        <button class="btn btn-primary btn-block" type="submit">Crear administrador</button>
+      </form>
+      <form id="loginForm" class="auth-form hidden">
+        <h2>Iniciar sesión</h2>
+        <p>Ingresa con tu usuario y contraseña.</p>
+        <label>Usuario<input type="text" id="loginUser" autocomplete="username" required></label>
+        <label>Contraseña<input type="password" id="loginPass" autocomplete="current-password" required></label>
+        <p class="auth-error" id="loginError" role="alert"></p>
+        <button class="btn btn-primary btn-block" type="submit">Ingresar</button>
+      </form>
+    </div>
+  </div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">♻</div>
+      <div><strong>RAEE</strong><span>Santa Elena</span></div>
+    </div>
+    <nav aria-label="Navegación principal">
+      <button class="nav-link active" data-view="dashboard">▦ <span>Panel general</span></button>
+      <button class="nav-link" data-view="deliveries">▤ <span>Entregas</span></button>
+      <button class="nav-link" data-view="reports">▥ <span>Reportes</span></button>
+      <button class="nav-link" data-view="charts">◔ <span>Gráficos</span></button>
+      <button class="nav-link" data-view="eco">♧ <span>Impacto ecológico</span></button>
+      <button class="nav-link admin-only" data-view="settings">⚙ <span>Configuración</span></button>
+    </nav>
+    <div class="user-box">
+      <div class="user-chip"><div class="user-avatar" id="userAvatar">?</div><div><strong id="userName">—</strong><span id="userRole"></span></div></div>
+      <div class="user-actions"><button class="link-btn" id="changeOwnPassword">Cambiar clave</button><button class="link-btn" id="logoutBtn">Cerrar sesión</button></div>
+    </div>
+    <div class="sidebar-note"><span class="status-dot"></span> Modo educativo · almacenamiento local</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+      <div><p class="eyebrow">GESTIÓN AMBIENTAL · SANTA ELENA</p><h1 id="pageTitle">Panel general</h1></div>
+      <div class="top-actions"><span class="local-label">● Datos guardados en este navegador</span><button class="btn btn-primary" id="quickAdd">＋ Registrar entrega</button></div>
+    </header>
+
+    <section class="view active" id="view-dashboard">
+      <div class="welcome-row">
+        <div><h2>Resumen de residuos electrónicos</h2><p>Monitorea las entregas y su destino ambiental.</p></div>
+        <label class="month-control">Periodo <input type="month" id="dashboardMonth"></label>
+      </div>
+      <div class="kpi-grid">
+        <article class="kpi-card"><div class="kpi-icon green">⚖</div><span>Kg recolectados</span><strong id="kpiKg">0,00 kg</strong><small id="kpiDeliveries">0 entregas</small></article>
+        <article class="kpi-card"><div class="kpi-icon blue">↻</div><span>Reutilizado</span><strong id="kpiReuse">0,0 %</strong><small id="kpiReuseKg">0,00 kg</small></article>
+        <article class="kpi-card"><div class="kpi-icon teal">♻</div><span>Reciclado</span><strong id="kpiRecycle">0,0 %</strong><small id="kpiRecycleKg">0,00 kg</small></article>
+        <article class="kpi-card"><div class="kpi-icon orange">⌁</div><span>Disposición final</span><strong id="kpiDispose">0,0 %</strong><small id="kpiDisposeKg">0,00 kg</small></article>
+        <article class="kpi-card"><div class="kpi-icon violet">☁</div><span>CO₂ estimado evitado</span><strong id="kpiCo2">0,00 kg</strong><small>Según factor educativo configurable</small></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel">
+          <div class="panel-heading"><div><h3>Destino de los residuos</h3><p>Distribución por peso en el periodo seleccionado</p></div></div>
+          <div class="donut-wrap"><div class="donut" id="destinationDonut"><div><strong id="donutTotal">0 kg</strong><span>total</span></div></div><div class="legend" id="destinationLegend"></div></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h3>Tipos de dispositivos</h3><p>Participación según kilogramos registrados</p></div></div>
+          <div id="deviceBars" class="bar-list"><p class="empty-state">Aún no hay registros para este periodo.</p></div>
+        </article>
+      </div>
+      <article class="panel recent-panel">
+        <div class="panel-heading"><div><h3>Entregas recientes</h3><p>Últimos registros ingresados</p></div><button class="btn btn-light" data-goto="deliveries">Ver todas</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Dispositivo</th><th>Ubicación</th><th>Peso</th><th>Clasificación</th><th>Destino</th></tr></thead><tbody id="recentTable"></tbody></table></div>
+      </article>
+    </section>
+
+    <section class="view" id="view-deliveries">
+      <div class="section-heading"><div><h2>Registro de entregas</h2><p>Registra, consulta, modifica o elimina entregas de RAEE.</p></div><button class="btn btn-primary" id="newDelivery">＋ Nueva entrega</button></div>
+      <div class="toolbar"><input type="search" id="searchDeliveries" placeholder="Buscar por dispositivo, ubicación o código…"><select id="filterDestination"><option value="">Todos los destinos</option><option>Reutilización</option><option>Reciclaje</option><option>Disposición final</option></select><button class="btn btn-light" id="exportCsv">Exportar CSV</button></div>
+      <div class="panel"><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Dispositivo</th><th>Cantidad</th><th>Peso</th><th>Estado</th><th>Clasificación</th><th>Ubicación</th><th>Destino</th><th class="admin-only">Acciones</th></tr></thead><tbody id="deliveriesTable"></tbody></table></div><div id="tableEmpty" class="empty-state hidden">No hay entregas registradas. Selecciona «Nueva entrega» para comenzar.</div></div>
+    </section>
+
+    <section class="view" id="view-reports">
+      <div class="section-heading"><div><h2>Reportes mensuales</h2><p>Consulta los indicadores del mes y exporta un resumen.</p></div><div class="inline-controls"><input type="month" id="reportMonth"><button class="btn btn-primary" id="exportReport">Descargar reporte CSV</button></div></div>
+      <div class="report-summary" id="reportSummary"></div>
+      <div class="content-grid">
+        <article class="panel"><div class="panel-heading"><div><h3>Indicadores del periodo</h3><p>Distribución porcentual por destino</p></div></div><div id="reportDestination" class="report-bars"></div></article>
+        <article class="panel"><div class="panel-heading"><div><h3>Resumen por dispositivo</h3><p>Peso total registrado por categoría</p></div></div><div id="reportDevices" class="report-bars"></div></article>
+      </div>
+    </section>
+
+    <section class="view" id="view-charts">
+      <div class="section-heading"><div><h2>Gráficos mensuales</h2><p>Evolución de las entregas y su destino a lo largo del año.</p></div><label class="month-control">Año <select id="chartsYear" class="select-control"></select></label></div>
+      <div class="report-summary" id="chartsSummary"></div>
+      <div class="content-grid">
+        <article class="panel"><div class="panel-heading"><div><h3>Kg recolectados por mes</h3><p>Peso total registrado en cada mes</p></div></div><div class="chart-box" id="chartKgMonth"></div></article>
+        <article class="panel"><div class="panel-heading"><div><h3>Destino por mes</h3><p>Kg por destino, apilados por mes</p></div></div><div class="chart-box" id="chartDestMonth"></div><div class="legend legend-row" id="chartDestLegend"></div></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel"><div class="panel-heading"><div><h3>CO₂ estimado evitado por mes</h3><p>Según el factor educativo configurado</p></div></div><div class="chart-box" id="chartCo2Month"></div></article>
+        <article class="panel"><div class="panel-heading"><div><h3>Estado de los equipos</h3><p>Unidades recibidas en el año seleccionado</p></div></div><div class="donut-wrap"><div class="donut" id="conditionDonut"><div><strong id="conditionTotal">0</strong><span>equipos</span></div></div><div class="legend" id="conditionLegend"></div></div></article>
+      </div>
+      <article class="panel">
+        <div class="panel-heading"><div><h3>Entregas por día del mes</h3><p>Cantidad de entregas registradas cada día</p></div><label class="month-control">Mes <select id="chartsDayMonth" class="select-control"></select></label></div>
+        <div class="chart-box" id="chartDays"></div>
+      </article>
+    </section>
+
+    <section class="view" id="view-eco">
+      <div class="section-heading"><div><h2>Impacto ecológico estimado</h2><p>Estimaciones educativas de materiales y emisiones asociadas.</p></div></div>
+      <div class="notice"><strong>Importante:</strong> estos valores son aproximaciones demostrativas, no mediciones de laboratorio ni certificados ambientales. Los factores pueden variar según modelo, composición y proceso de tratamiento.</div>
+      <div class="kpi-grid eco-grid">
+        <article class="kpi-card"><div class="kpi-icon violet">☁</div><span>CO₂ evitado estimado</span><strong id="ecoCo2">0,00 kg</strong><small>Solo entregas destinadas a reutilización o reciclaje</small></article>
+        <article class="kpi-card"><div class="kpi-icon gold">◆</div><span>Oro potencial</span><strong id="ecoGold">0 g</strong><small>Estimación referencial por kg</small></article>
+        <article class="kpi-card"><div class="kpi-icon orange">●</div><span>Cobre potencial</span><strong id="ecoCopper">0 g</strong><small>Estimación referencial por kg</small></article>
+        <article class="kpi-card"><div class="kpi-icon blue">◇</div><span>Aluminio potencial</span><strong id="ecoAluminum">0 g</strong><small>Estimación referencial por kg</small></article>
+        <article class="kpi-card"><div class="kpi-icon teal">◆</div><span>Litio potencial</span><strong id="ecoLithium">0 g</strong><small>Estimación referencial por kg</small></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel"><div class="panel-heading"><div><h3>Sustancias de atención</h3><p>Presencia potencial; no equivale a una cuantificación real.</p></div></div><div class="substance-row"><span>Plomo (Pb)</span><span class="pill pill-warning">Puede estar presente</span></div><div class="substance-row"><span>Mercurio (Hg)</span><span class="pill pill-warning">Puede estar presente</span></div></article>
+        <article class="panel"><div class="panel-heading"><div><h3>¿Cómo se calcula?</h3></div></div><p class="muted-text">Para cada entrega con destino de reutilización o reciclaje, el sistema multiplica las unidades por el factor de CO₂ de ese tipo de equipo (kg por equipo); si el tipo no tiene factor por unidad, usa los kg por un factor general configurable. Los materiales recuperables se calculan aplicando factores referenciales por kg a los residuos reciclados.</p><p class="muted-text">No se estima plomo ni mercurio en gramos porque su presencia depende del tipo y composición exacta de cada aparato.</p></article>
+      </div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="section-heading"><div><h2>Configuración y respaldo</h2><p>Administra los factores de cálculo y protege tus registros.</p></div></div>
+      <div class="content-grid">
+        <article class="panel">
+          <div class="panel-heading"><div><h3>Factores educativos</h3><p>Valores ilustrativos editables. Documenta fuentes antes de usar datos oficiales.</p></div></div>
+          <form id="factorForm" class="form-grid">
+            <label>CO₂ evitado (kg por kg recuperado)<input type="number" id="factorCo2" min="0" step="0.01" required></label>
+            <label>Cobre (g por kg reciclado)<input type="number" id="factorCopper" min="0" step="0.01" required></label>
+            <label>Aluminio (g por kg reciclado)<input type="number" id="factorAluminum" min="0" step="0.01" required></label>
+            <label>Oro (g por kg reciclado)<input type="number" id="factorGold" min="0" step="0.001" required></label>
+            <label>Litio (g por kg reciclado)<input type="number" id="factorLithium" min="0" step="0.01" required></label>
+            <div class="full unit-factors-block"><strong>CO₂ evitado por unidad (kg por equipo)</strong><p class="muted-text">Valores iniciales tomados de la tabla de la investigación del proyecto; cita su fuente. Si dejas un tipo vacío, se usa el factor general por kg de arriba.</p><div class="form-grid" id="unitFactors"></div></div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Guardar factores</button><button class="btn btn-light" type="button" id="resetFactors">Restablecer ejemplo</button></div>
+          </form>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h3>Respaldo de información</h3><p>Exporta tus registros para trasladarlos a otro equipo o navegador.</p></div></div>
+          <p class="muted-text">Los datos se guardan en este navegador. Descarga una copia JSON periódicamente. Para recuperar una copia, importa un archivo JSON generado por esta aplicación.</p>
+          <div class="backup-actions"><button class="btn btn-primary" id="backupJson">Descargar respaldo JSON</button><label class="btn btn-light file-label">Importar respaldo JSON<input type="file" id="importJson" accept="application/json"></label></div>
+          <div class="danger-zone"><strong>Zona de mantenimiento</strong><p>Elimina todos los registros almacenados en este navegador. Esta acción no se puede deshacer.</p><button class="btn btn-danger" id="clearData">Eliminar todos los registros</button></div>
+        </article>
+      </div>
+      <article class="panel">
+        <div class="panel-heading"><div><h3>Usuarios</h3><p>El administrador crea y gestiona las cuentas de operadores. Los operadores pueden registrar y consultar entregas, ver reportes y gráficos, y exportar CSV; no pueden editar ni eliminar registros, ni entrar a esta sección.</p></div></div>
+        <div id="usersList" class="users-list"></div>
+        <form id="userForm" class="form-grid user-form" autocomplete="off">
+          <label>Nuevo operador (usuario)<input type="text" id="newUser" minlength="3" maxlength="20" pattern="[A-Za-z0-9._\-]+" required></label>
+          <label>Contraseña (mínimo 6 caracteres)<input type="password" id="newPass" minlength="6" autocomplete="new-password" required></label>
+          <div class="form-actions"><button class="btn btn-primary" type="submit">Crear operador</button></div>
+        </form>
+      </article>
+      <article class="panel"><h3>Alcance de esta versión</h3><p class="muted-text">Prototipo educativo de un solo navegador. El inicio de sesión (administrador y operadores) se valida en este mismo navegador: sirve para ordenar el acceso, pero no ofrece seguridad real, porque los datos y las cuentas viven en el equipo y pueden manipularse desde las herramientas del navegador. No hay sincronización en la nube ni base de datos compartida. Si varias personas necesitan registrar información en un repositorio central y con acceso protegido, será necesario incorporar un backend (por ejemplo Firebase o Supabase).</p></article>
+    </section>
+  </main>
+
+  <dialog id="deliveryDialog">
+    <form id="deliveryForm" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">NUEVO REGISTRO</p><h2 id="dialogTitle">Registrar entrega</h2></div><button type="button" class="icon-button" id="closeDialog" aria-label="Cerrar">×</button></div>
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <label>Fecha de entrega *<input type="date" id="date" required></label>
+        <label>Tipo de dispositivo *<select id="device" required><option value="">Selecciona…</option><option>Computadora de escritorio</option><option>Computadora portátil</option><option>CPU</option><option>Teléfono móvil</option><option>Tablet</option><option>Monitor</option><option>Televisor</option><option>Impresora</option><option>Router / módem</option><option>Batería</option><option>Cable / cargador</option><option>Pequeño electrodoméstico</option><option>Placa electrónica</option><option>Otro</option></select></label>
+        <label>Cantidad de unidades *<input type="number" id="quantity" min="1" step="1" required></label>
+        <label>Peso total (kg) *<input type="number" id="weight" min="0.01" step="0.01" required></label>
+        <label>Estado del equipo *<select id="condition" required><option value="">Selecciona…</option><option>Funcional</option><option>Reparable</option><option>Daño parcial</option><option>Inservible</option></select></label>
+        <label>Tiempo en desuso<select id="unused"><option>No especificado</option><option>Menos de 6 meses</option><option>6 a 12 meses</option><option>1 a 3 años</option><option>Más de 3 años</option></select></label>
+        <label>Ubicación / sector *<input type="text" id="location" maxlength="100" placeholder="Ej. La Libertad, barrio…" required></label>
+        <label>Disposición actual *<select id="destination" required><option value="">Selecciona…</option><option>Reutilización</option><option>Reciclaje</option><option>Disposición final</option></select></label>
+        <label class="full">Observaciones<textarea id="notes" rows="3" maxlength="500" placeholder="Detalles adicionales (opcional)"></textarea></label>
+      </div>
+      <div class="classification-preview" id="classificationPreview">La clasificación sugerida aparecerá al seleccionar el estado y destino.</div>
+      <div class="dialog-actions"><button type="button" class="btn btn-light" id="cancelDialog">Cancelar</button><button type="submit" class="btn btn-primary">Guardar entrega</button></div>
+      <p class="form-footnote">* Campos obligatorios. La clasificación es una sugerencia automática basada en reglas simples y puede corregirse verificando el manejo real.</p>
+    </form>
+  </dialog>
+  <dialog id="passwordDialog">
+    <form id="passwordForm" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">CUENTA</p><h2 id="passwordTitle">Cambiar contraseña</h2></div><button type="button" class="icon-button" id="closePassword" aria-label="Cerrar">×</button></div>
+      <input type="hidden" id="passwordTarget">
+      <div class="form-grid single">
+        <label id="currentPassWrap">Contraseña actual<input type="password" id="currentPass" autocomplete="current-password"></label>
+        <label>Nueva contraseña (mínimo 6 caracteres)<input type="password" id="changePass" minlength="6" autocomplete="new-password" required></label>
+        <label>Confirmar nueva contraseña<input type="password" id="changePass2" minlength="6" autocomplete="new-password" required></label>
+      </div>
+      <p class="auth-error" id="passwordError" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="btn btn-light" id="cancelPassword">Cancelar</button><button type="submit" class="btn btn-primary">Guardar contraseña</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
