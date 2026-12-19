@@ -36,16 +36,3 @@ Cada entrega guarda quién la registró (columna «Registrado por» en el CSV). 
 ## Ejecutar localmente
 Abre `index.html` en un navegador moderno. No requiere instalación de dependencias ni servidor.
 
-## Publicar en GitHub Pages
-1. Sube `index.html`, `styles.css` y `app.js` a la raíz del repositorio.
-2. En GitHub abre **Settings → Pages**.
-3. En **Build and deployment**, selecciona **Deploy from a branch**.
-4. Selecciona la rama `main` y la carpeta `/ (root)`, y guarda.
-5. Espera a que GitHub Pages publique el sitio.
-
-## Consideraciones
-**Seguridad del login:** las cuentas se validan en el propio navegador (las contraseñas se guardan con PBKDF2 + sal, no en texto plano). Sirve para ordenar el acceso, pero no es seguridad real: quien tenga acceso al equipo puede manipular los datos desde las herramientas del navegador. Si se pierde la clave del administrador no hay recuperación; descarga respaldos JSON y, en último caso, borra los datos del sitio en el navegador para volver a empezar. Para acceso protegido y datos compartidos se necesita un backend (por ejemplo Firebase o Supabase).
-
-Esta versión almacena información únicamente en el navegador y dispositivo donde se utiliza. No sincroniza datos entre usuarios ni ofrece autenticación o una base central. Exporta respaldos JSON con frecuencia.
-
-Los factores ambientales incluidos son valores ilustrativos para demostrar el funcionamiento del módulo. Deben reemplazarse por factores documentados y fuentes verificables antes de presentar resultados como estimaciones científicas. La presencia de plomo y mercurio se señala de forma cualitativa; no se calcula su masa sin datos de composición.
